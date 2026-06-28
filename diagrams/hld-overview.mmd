@@ -1,0 +1,24 @@
+flowchart LR
+    user["User / Browser"]
+
+    subgraph client["Client Layer"]
+        web["DSNA Web App<br/>Angular + nginx"]
+    end
+
+    subgraph services["Application Services"]
+        vis["Visualization Service<br/>Spring Boot :8081"]
+        core["Core Service<br/>Spring Boot :8080"]
+    end
+
+    subgraph data["Data Layer"]
+        postgres[("PostgreSQL<br/>dsa_lab schema")]
+        kafka[["Kafka<br/>(planned)"]]
+    end
+
+    user -->|"HTTP :3000"| web
+    web -->|"/vis-api/*"| vis
+    web -->|"/api/*, auth routes"| core
+    vis -.->|"workspace/auth calls (planned)"| core
+    core -->|"JDBC"| postgres
+    vis -.->|"execution events (planned)"| kafka
+    kafka -.->|"history events (planned)"| core
